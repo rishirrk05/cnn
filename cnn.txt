@@ -1,0 +1,58 @@
+import numpy as np
+import tensorflow as tf
+
+from tensorflow.keras import models,layers
+from tensorflow.keras.datasets import fashion_mnist
+
+(xtrain,ytrain),(xtest,ytest)=fashion_mnist.load_data()
+
+gray_scale= 255.0
+xtrain=xtrain[...,np.newaxis]/gray_scale
+xtest=xtest[...,np.newaxis]/gray_scale
+
+print(xtrain.shape)
+print(xtest.shape)
+
+model = models.Sequential([
+layers.Conv2D(32,(3,3),activation="relu",padding='same',input_shape=(28,28,1)),
+layers.BatchNormalization(),
+layers.MaxPooling2D((2,2)),
+layers.Dropout(0.25),
+
+layers.Conv2D(64,(3,3),activation="relu",padding='same'),
+layers.BatchNormalization(),
+layers.MaxPooling2D((2,2)),
+                            
+layers.Flatten(),
+layers.Dense(128,activation="relu"),
+layers.Dropout(0.25),
+
+layers.Dense(10,'softmax')
+
+])
+
+model.compile(optimizer='adam',loss='sparse_categorical_crossentropy',metrics=['accuracy'])
+
+history=model.fit(xtrain,ytrain,epochs=5,batch_size=64,validation_split=0.2)
+
+results=model.evaluation(xtest,ytest)
+print(results)
+
+import matplotlib as plt
+
+plt.plot(history.history['accuracy'], label='Training Accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+plt.title('Model Accuracy')
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.show()
+
+
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.title('Model Loss')
+plt.xlabel('Epoch')
+plt.ylabel('Loss')
+plt.legend()
+plt.show()
